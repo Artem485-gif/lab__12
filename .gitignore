@@ -1,1 +1,11 @@
 ﻿node_modules/
+
+# TypeScript source maps
+*.map
+
+# Temporary backups and previews
+*.bak
+*.backup
+*-backup*
+*-before-*
+*-preview*

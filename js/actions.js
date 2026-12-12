@@ -1,52 +1,67 @@
-﻿import { pluralizeFilms } from "./format.js";
-
+import { pluralizeFilms } from "./format.js";
+export const CARD_ACTIONS = [
+    "favorite",
+    "toggle-description"
+];
+export function isCardAction(value) {
+    return CARD_ACTIONS.some((action) => action === value);
+}
+function assertNever(value) {
+    throw new Error(`Невідома дія картки: ${value}`);
+}
 export function setupCatalogActions(catalog, favoritesCount) {
     const favorites = new Set();
-
     catalog.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
         const button = event.target.closest("button[data-action]");
-
-        if (!button || !catalog.contains(button)) {
+        if (!(button instanceof HTMLButtonElement)) {
             return;
         }
-
+        if (!catalog.contains(button)) {
+            return;
+        }
         const card = button.closest(".movie-card");
-
-        if (!card) {
+        if (!(card instanceof HTMLElement)) {
             return;
         }
-
         const movieCode = card.dataset.id;
-
-        if (button.dataset.action === "favorite") {
-            if (favorites.has(movieCode)) {
-                favorites.delete(movieCode);
-                button.setAttribute("aria-pressed", "false");
-                button.textContent = "У вибране";
-            } else {
-                favorites.add(movieCode);
-                button.setAttribute("aria-pressed", "true");
-                button.textContent = "У вибраному";
-            }
-
-            favoritesCount.textContent =
-                `У вибраному ${pluralizeFilms(favorites.size)}`;
+        if (!movieCode || !isCardAction(button.dataset.action)) {
+            return;
         }
-
-        if (button.dataset.action === "toggle-description") {
-            const description = card.querySelector(".movie-description");
-
-            if (!description) {
-                return;
+        const action = button.dataset.action;
+        switch (action) {
+            case "favorite":
+                if (favorites.has(movieCode)) {
+                    favorites.delete(movieCode);
+                    button.setAttribute("aria-pressed", "false");
+                    button.textContent = "У вибране";
+                }
+                else {
+                    favorites.add(movieCode);
+                    button.setAttribute("aria-pressed", "true");
+                    button.textContent = "У вибраному";
+                }
+                favoritesCount.textContent =
+                    `У вибраному ${pluralizeFilms(favorites.size)}`;
+                break;
+            case "toggle-description": {
+                const description = card.querySelector(".movie-description");
+                if (!(description instanceof HTMLParagraphElement)) {
+                    return;
+                }
+                const isExpanded = button.getAttribute("aria-expanded") === "true";
+                description.hidden = isExpanded;
+                button.setAttribute("aria-expanded", String(!isExpanded));
+                button.textContent = isExpanded
+                    ? "Показати опис"
+                    : "Сховати опис";
+                break;
             }
-
-            const isExpanded = button.getAttribute("aria-expanded") === "true";
-
-            description.hidden = isExpanded;
-            button.setAttribute("aria-expanded", String(!isExpanded));
-            button.textContent = isExpanded
-                ? "Показати опис"
-                : "Сховати опис";
+            default:
+                assertNever(action);
         }
     });
 }
+//# sourceMappingURL=actions.js.map

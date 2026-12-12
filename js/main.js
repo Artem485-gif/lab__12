@@ -4,129 +4,87 @@ import { requireElement } from "./dom.js";
 import { renderCatalog } from "./catalog.js";
 import { setupCatalogActions } from "./actions.js";
 import { formatDuration } from "./format.js";
-import {
-    DEFAULT_STATE,
-    applyFilters,
-    calculateStats,
-    countByCategory
-} from "./collection.js";
-
-const catalog = requireElement("#catalog-list");
-const template = requireElement("#movie-card-template");
-const favoritesCount = requireElement("#favorites-count");
-const filterForm = requireElement("#filter-form");
-
-const watchedCountElement = requireElement("#stats-watched-count");
-const averageDurationElement = requireElement("#stats-average-duration");
-const totalViewingTimeElement = requireElement("#stats-total-viewing-time");
-const categoryStatsElement = requireElement("#stats-by-category");
-const statsDialog = requireElement("#stats-dialog");
-const openStatsButton = requireElement("#open-stats");
-const closeStatsButton = requireElement("#close-stats");
-
+import { DEFAULT_STATE, applyFilters, calculateStats, countByCategory } from "./collection.js";
+import { readFilterState } from "./filters.js";
+const catalog = requireElement("#catalog-list", HTMLElement);
+const template = requireElement("#movie-card-template", HTMLTemplateElement);
+const favoritesCount = requireElement("#favorites-count", HTMLElement);
+const filterForm = requireElement("#filter-form", HTMLFormElement);
+const watchedCountElement = requireElement("#stats-watched-count", HTMLElement);
+const averageDurationElement = requireElement("#stats-average-duration", HTMLElement);
+const totalViewingTimeElement = requireElement("#stats-total-viewing-time", HTMLElement);
+const categoryStatsElement = requireElement("#stats-by-category", HTMLElement);
+const statsDialog = requireElement("#stats-dialog", HTMLDialogElement);
+const openStatsButton = requireElement("#open-stats", HTMLButtonElement);
+const closeStatsButton = requireElement("#close-stats", HTMLButtonElement);
 openStatsButton.addEventListener("click", () => {
     statsDialog.showModal();
 });
-
 closeStatsButton.addEventListener("click", () => {
     statsDialog.close();
 });
-
 statsDialog.addEventListener("click", (event) => {
     if (event.target === statsDialog) {
         statsDialog.close();
     }
 });
-
 setupCatalogActions(catalog, favoritesCount);
-
 let state = { ...DEFAULT_STATE };
 const scheduleSearch = debounce(() => {
-    console.count("Debounce: виконання пошуку");
-    state = readFilterState();
+    const formData = new FormData(filterForm);
+    state = readFilterState(formData);
     updatePage();
 }, 250);
-
-function readFilterState() {
-    const formData = new FormData(filterForm);
-
-    return {
-        query: formData.get("query") ?? "",
-        category: formData.get("category") ?? "all",
-        sort: formData.get("sort") ?? "title-asc"
-    };
-}
-
 function updateStatistics(items) {
     const stats = calculateStats(items);
     const categories = countByCategory(items);
-
     watchedCountElement.textContent =
         `${stats.watchedCount} з ${stats.totalCount}`;
-
     averageDurationElement.textContent =
         stats.averageDuration === null
             ? "Не вказано"
             : formatDuration(Math.round(stats.averageDuration));
-
     totalViewingTimeElement.textContent =
         formatDuration(stats.totalViewingTime);
-
     const categoryText = Object.entries(categories)
         .map(([category, count]) => `${category}: ${count}`)
         .join(" · ");
-
     categoryStatsElement.textContent =
         categoryText || "Немає даних для статистики";
 }
-
 function updatePage() {
     const filteredMovies = applyFilters(movies, state);
-
-    const renderedCount = renderCatalog(
-        filteredMovies,
-        catalog,
-        template,
-        state.query,
-        () => filterForm.reset()
-    );
-
+    renderCatalog(filteredMovies, catalog, template, state.query, () => filterForm.reset());
     updateStatistics(filteredMovies);
-
-    console.log(`Каталог успішно завантажено. Кількість позицій: ${movies.length}`);
 }
-
 filterForm.addEventListener("input", (event) => {
+    if (!(event.target instanceof HTMLInputElement)) {
+        return;
+    }
     if (event.target.name !== "query") {
         return;
     }
-
     scheduleSearch();
 });
-
 filterForm.addEventListener("change", (event) => {
-    if (event.target.name === "query") {
+    if (event.target instanceof HTMLInputElement &&
+        event.target.name === "query") {
         return;
     }
-
-    state = readFilterState();
+    scheduleSearch.cancel();
+    state = readFilterState(new FormData(filterForm));
     updatePage();
 });
-
 filterForm.addEventListener("submit", (event) => {
     event.preventDefault();
-
     scheduleSearch.cancel();
-    state = readFilterState();
+    state = readFilterState(new FormData(filterForm));
     updatePage();
 });
-
 filterForm.addEventListener("reset", () => {
     scheduleSearch.cancel();
     state = { ...DEFAULT_STATE };
     updatePage();
 });
-
 updatePage();
-
-console.log(`Каталог успішно завантажено. Кількість позицій: ${movies.length}`);
+//# sourceMappingURL=main.js.map

@@ -1,68 +1,40 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
-    const filters = document.querySelectorAll('input[name="genre"]');
-    const allFilter = document.querySelector('input[name="genre"][value="all"]');
-    const cards = document.querySelectorAll(".movie-card");
-    const catalog = document.querySelector(".catalog-grid");
-
-    if (!filters.length || !allFilter || !cards.length || !catalog) {
-        console.error("Не знайдено елементи фільтрації каталогу.");
-        return;
-    }
-
-    const message = document.createElement("p");
-    message.className = "filter-message";
-    message.setAttribute("role", "status");
-    message.setAttribute("aria-live", "polite");
-    catalog.insertAdjacentElement("afterend", message);
-
-    function filterMovies() {
-        const selectedGenres = Array.from(filters)
-            .filter(filter => filter.checked && filter.value !== "all")
-            .map(filter => filter.value);
-
-        if (selectedGenres.length === 0) {
-            allFilter.checked = true;
-        } else {
-            allFilter.checked = false;
-        }
-
-        let visibleCount = 0;
-
-        cards.forEach(card => {
-            const genreElement = card.querySelector("data");
-            const genre = genreElement?.getAttribute("value");
-
-            const isVisible =
-                selectedGenres.length === 0 ||
-                selectedGenres.includes(genre);
-
-            card.hidden = !isVisible;
-
-            if (isVisible) {
-                visibleCount++;
-            }
-        });
-
-        message.textContent = `Знайдено фільмів: ${visibleCount}`;
-    }
-
-    filters.forEach(filter => {
-        filter.addEventListener("change", event => {
-            if (event.target.value === "all" && event.target.checked) {
-                filters.forEach(item => {
-                    if (item.value !== "all") {
-                        item.checked = false;
-                    }
-                });
-            }
-
-            if (event.target.value !== "all" && event.target.checked) {
-                allFilter.checked = false;
-            }
-
-            filterMovies();
-        });
-    });
-
-    filterMovies();
-});
+import { DEFAULT_STATE } from "./collection.js";
+import { readText } from "./form-values.js";
+const CATEGORIES = [
+    "Фантастика",
+    "Трилер",
+    "Драма",
+    "Бойовик",
+    "Комедія",
+    "Фентезі"
+];
+const SORT_KEYS = [
+    "title-asc",
+    "year-asc",
+    "year-desc",
+    "duration-asc",
+    "duration-desc",
+    "added-desc"
+];
+export function isCategory(value) {
+    return value === "all" ||
+        CATEGORIES.some((category) => category === value);
+}
+export function isSortKey(value) {
+    return SORT_KEYS.some((sortKey) => sortKey === value);
+}
+export function readFilterState(data) {
+    const query = readText(data, "query");
+    const category = readText(data, "category");
+    const sort = readText(data, "sort");
+    return {
+        query,
+        category: isCategory(category)
+            ? category
+            : DEFAULT_STATE.category,
+        sort: isSortKey(sort)
+            ? sort
+            : DEFAULT_STATE.sort
+    };
+}
+//# sourceMappingURL=filters.js.map

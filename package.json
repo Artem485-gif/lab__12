@@ -10,20 +10,21 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rmdir /s /q js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Artem485-gif/lab11.git"
+    "url": "git+https://github.com/Artem485-gif/lab__12.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/Artem485-gif/lab11/issues"
+    "url": "https://github.com/Artem485-gif/lab__12/issues"
   },
-  "homepage": "https://github.com/Artem485-gif/lab11#readme",
+  "homepage": "https://github.com/Artem485-gif/lab__12#readme",
   "devDependencies": {
     "typescript": "^7.0.2"
   },
